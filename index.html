@@ -402,7 +402,7 @@ button:focus-visible,.chip:focus-visible{outline:2px solid var(--acg);outline-of
 .mgSign{position:absolute;bottom:19%;font-size:clamp(11px,1.7vw,18px);font-weight:800;color:color-mix(in srgb, var(--acg) 57%, white);background:rgba(10,14,26,.88);border:1px solid color-mix(in srgb, var(--acg) 52%, black);border-radius:8px;padding:3px 11px;z-index:2;letter-spacing:.5px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .mgSign.sL{left:1.5%}
 .mgSign.sR{right:1.5%}
-.mgTrolley{position:absolute;bottom:19%;width:9%;max-width:130px;min-width:64px;z-index:3;pointer-events:none}
+.mgTrolley{position:absolute;bottom:13.5%;width:9%;max-width:130px;min-width:64px;z-index:3;pointer-events:none}
 .mgTrolley img{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65));transform-origin:50% 92%;animation:mgRide .85s ease-in-out infinite}
 @keyframes mgRide{0%{transform:translateY(0) rotate(-1.4deg)}25%{transform:translateY(-3.5px) rotate(.3deg)}50%{transform:translateY(0) rotate(1.4deg)}75%{transform:translateY(-3.5px) rotate(.3deg)}100%{transform:translateY(0) rotate(-1.4deg)}}
 @media (prefers-reduced-motion:reduce){.mgTrolley img{animation:none}}
@@ -1218,7 +1218,6 @@ body[data-mode="cell"] #crystalWrap .diaMed,body[data-mode="dun"] #crystalWrap .
   <span class="chip" id="seasChip"></span>
   <div id="hud2" aria-label="Быстрые действия">
     <button type="button" class="chip" id="themeBtn" title="Сезонные темы оформления">🎨 Темы</button>
-    <button type="button" class="chip" id="langBtn" title="Язык / Language"></button>
     <button type="button" class="chip" id="aboutBtn" title="Об игре и обновлениях" style="color:#2b1500;font-weight:800">Shuk</button>
   </div>
 </header>
@@ -3077,7 +3076,7 @@ function tabMine(sub){
   h+='<div class="card"><h4>💎 Кристаллы: '+fmt(S.cr)+'</h4><div class="d">Добыча: '+fmt(cps())+' в сек</div><div class="d">🖱 Клик: '+fmt(clickBase()*S.combo)+'</div><div class="d">🐾 Питомцы: '+fmt(petDps())+' /с</div><div class="d">🏗 Постройки: '+fmt(bldAuto())+' /с</div><div class="d" style="border-top:1px solid rgba(255,255,255,.25);margin-top:5px;padding-top:5px;font-weight:700">📊 Общий урон (без клика): '+fmt(petDps()+bldAuto())+' /с</div></div>';
   for(var i=0;i<BLD.length;i++){
    var c1=bCost(i,1),c3=bCost(i,3);
-   h+='<div class="card"><div class="row"><div><h4>'+BLD[i].ic+' '+BLD[i].n+' · ур. '+S.bl[i]+'</h4><div class="d">'+BLD[i].d+' · +'+fmt(BLD[i].r)+'/с за уровень'+' · <span style="color:var(--acg)">урон: '+fmt(bldAutoDps(i))+'/с · к клику: +'+fmt(bldClick(i))+(num(S.bl[i])<1?' · за уровень даст: урон '+(5*Math.pow(2,i))+' и +'+Math.pow(2,i)+' к клику':' (за уровень: урон '+(5*Math.pow(2,i))+' и +'+Math.pow(2,i)+' к клику)')+'</span>'+'</div></div>'
+   h+='<div class="card"><div class="row"><div><h4>'+BLD[i].ic+' '+BLD[i].n+' · ур. '+S.bl[i]+'</h4><div class="d">'+BLD[i].d+' · +'+fmt(BLD[i].r)+'/с за уровень'+' · <span style="color:var(--acg)">урон: '+fmt(bldAutoDps(i))+'/с · к клику: +'+fmt(bldClick(i))+(num(S.bl[i])<1?' · за уровень даст: урон '+(3*CLICK_PER[i])+' и +'+CLICK_PER[i]+' к клику':' (за уровень: урон '+(3*CLICK_PER[i])+' и +'+CLICK_PER[i]+' к клику)')+'</span>'+'</div></div>'
    +'<div style="text-align:right"><button class="btn bg" data-act="buyB" data-i="'+i+'" data-n="1" '+(num(S.bl[i])>=20||S.cr<c1?'disabled':'')+'>'+(num(S.bl[i])>=20?'МАКС':'ур. +1 · '+fmt(c1)+' 💎')+'</button><br>'
     +'<button class="btn bgr" style="margin-top:4px" data-act="buyB" data-i="'+i+'" data-n="3" '+(num(S.bl[i])>=20||S.cr<c3?'disabled':'')+'>'+(num(S.bl[i])>=20?'МАКС':'×3 · '+fmt(c3)+' 💎')+'</button></div></div></div>';
   }
@@ -6045,11 +6044,7 @@ function buildSkinModal(){
    window.toast&&window.toast('🎨 Куплен скин «'+sk.n+'» и применён к кристаллу!');renderSkins();if(typeof window.renderHUD==='function')window.renderHUD()}
  });
 }
-function ensureHeaderBtns(){
- var l=$('langBtn');
- if(l&&!l._lbBound){l._lbBound=1;l.type='button';l.title='Язык / Language';l.addEventListener('click',function(){setLang(curLang()==='ru'?'en':'ru')});}
- updLangBtn();
-}
+function ensureHeaderBtns(){}
 /* ---------- язык RU/EN ---------- */
 var translations={
  ru:{mine:'Шахта',pets:'Питомцы',quests:'Задания',event:'Событие',shop:'Бонусы',arena:'Арена',dungeon:'Подземелье',gear:'Шмот',shards:'Осколки',map:'Карта',season:'Сезон',trash:'Мусор'},
@@ -7423,8 +7418,8 @@ SUBS=SUBS.concat(EXTRA);
 SUBS.sort(function(a,b){return b[0].length-a[0].length});
 var EXACT={};translations.ru.mine='Шахта';
 ['mine','pets','quests','event','shop','arena','dungeon','gear','shards','map','season','trash'].forEach(function(k){EXACT[translations.ru[k]]=translations.en[k]});
-function curLang(){var l=null;try{l=localStorage.getItem('cs_lang')}catch(e){}return l==='en'?'en':'ru'}
-function updLangBtn(){var b=$('langBtn');if(b)b.textContent=curLang()==='ru'?'🌐 RU':'🌐 EN'}
+function curLang(){return 'ru'}
+function updLangBtn(){}
 var origMap=new WeakMap(),langApplying=false,langTimer=null;
 var UNITS=[
  [/\bур\.(\d+)/g,'lvl.$1'],
@@ -7534,7 +7529,7 @@ setInterval(function(){
 },250);
 /* ---------- старт ---------- */
 ensureHeaderBtns();applySkin();updLangBtn();
-if(curLang()==='en')setTimeout(function(){setLang('en')},300);
+
 setInterval(function(){applySkin();ensureHeaderBtns();var c=$('seasChip'),g=GS(),s=seasonObj();if(c&&g){c.innerHTML=s.curIc+' <b>'+nOf(g.seasCur)+'</b>';c.title=s.n+' · сезонный ивент (вкладка «Сезон»)' }},1200);
 if(langObs)langObs.observe(document.body,{childList:true,characterData:true,subtree:true});
  window.buildSkinModal=buildSkinModal;window.renderSkins=renderSkins;window.applySkin=applySkin;
@@ -7721,8 +7716,7 @@ if(langObs)langObs.observe(document.body,{childList:true,characterData:true,subt
     <button type="button" class="tm-btn" id="tmOn">Вкл</button>
     <button type="button" class="tm-btn" id="tmOff">Выкл</button>
   </div>
-  <div class="tm-list" id="tmList">
-    <div class="tm-row st-prism" data-id="prism"><div class="tm-thumb"></div><div class="tm-info"><div class="tm-name">💠 Призматический резонанс</div><div class="tm-price"></div></div></div>
+  <div class="tm-list" id="tmList"><div class="tm-row st-prism" data-id="prism"><div class="tm-thumb"></div><div class="tm-info"><div class="tm-name">💠 Призматический резонанс</div><div class="tm-price"></div></div></div>
     <div class="tm-row st-native" data-id="native"><div class="tm-thumb"></div><div class="tm-info"><div class="tm-name">🌌 Кристальная глубина</div><div class="tm-price"></div></div></div>
     <div class="tm-row st-night" data-id="night"><div class="tm-thumb"></div><div class="tm-info"><div class="tm-name">🌌 Звёздная ночь</div><div class="tm-price"></div></div></div>
     <div class="tm-row st-lava" data-id="lava"><div class="tm-thumb"></div><div class="tm-info"><div class="tm-name">🔥 Лавовая бездна</div><div class="tm-price"></div></div></div>
