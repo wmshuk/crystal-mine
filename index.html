@@ -2458,6 +2458,13 @@ function guardLose(){closeBattle();
  updateDebuffBadge();endGuardMode();
 }
 function endGuardMode(){closeBattle();S.mode='mine';S.zk=0;S.zKind=0;S.gHp=0;S.hp=crystalMax();clearWeak()}
+/* ИСПРАВЛЕНО: раньше кнопки «Спуститься» молчали, если шёл другой бой (клетка, арена,
+   босс, другой этаж). Теперь текущий бой мягко сбрасывается и бой подземелья стартует сразу */
+function abortFight(){
+ closeBattle();S.mode='mine';S.hp=crystalMax();
+ S.cellHp=0;S.gHp=0;S.doorHp=0;S.dunHp=0;S.arHp=0;S.bossHp=0;
+ S.zk=0;S.zKind=0;S.imps=[];RT.impSig='';clearWeak();
+}
 
 function startCell(){
  var pool=PETS.map(function(p,i){return i}).filter(function(i){return PETS[i].r<=2&&!PETS[i].season&&!PETS[i].rm});
@@ -2576,7 +2583,7 @@ function useTool(i){
  shakeScene();beep(200,900,.2,'sawtooth',.07);
  renderPanel();renderTools();
 }
-function applyBig(d){if(S.clickBan>Date.now())return;
+function applyBig(d){if(S.clickBan>Date.now()){if(!window.__banToastAt2||Date.now()-window.__banToastAt2>1500){window.__banToastAt2=Date.now();var _bt=Math.ceil((S.clickBan-Date.now())/1000);toast('⏸ Оцепенение: клики не работают ещё '+(_bt>=60?Math.floor(_bt/60)+' мин ':'')+(_bt%60)+' с');}return;}
  if(S.mode==='guard')guardHit(d);
  else if(S.mode==='boss')bossHit(d);
  else if(S.mode==='dun')hitDunRaw(d);
@@ -2779,7 +2786,7 @@ function doPrestige(){
 
 /* ================= клик по кристаллу ================= */
 function hitCrystal(clientX,clientY){
- if(S.clickBan>Date.now())return;
+ if(S.clickBan>Date.now()){if(!window.__banToastAt||Date.now()-window.__banToastAt>1500){window.__banToastAt=Date.now();var _bt=Math.ceil((S.clickBan-Date.now())/1000);toast('⏸ Оцепенение: клики не работают ещё '+(_bt>=60?Math.floor(_bt/60)+' мин ':'')+(_bt%60)+' с');updateDebuffBadge();}return;}
  S.clicks=(S.clicks||0)+1;
  if(window.winTrashRac&&window.winTrashRac()){S.cr=(S.cr||0)+10;if(Math.random()<0.002)S.tr=(S.tr||0)+1;}
  var comboUse=S.combo;var RG=RT.rageUntil>Date.now()?2:1;
@@ -3553,6 +3560,10 @@ function mgSection(){
    var el=ev.target&&ev.target.closest?ev.target.closest('[data-act]'):null;
    RT.lastAct=el||null;
  },true);
+ document.addEventListener('pointerdown',function(ev){
+   var el=ev.target&&ev.target.closest?ev.target.closest('[data-act]'):null;
+   if(el)RT.lastAct=el;
+ },true);
  document.addEventListener('click',function(ev){
  /* складные секции: клик по заголовку ловим раньше всего и прерываем —
     общий диспетчер не должен ни перерисовывать панель, ни пересрабатывать
@@ -3562,7 +3573,7 @@ function mgSection(){
  var el=ev.target.closest('[data-act]');
    /* кнопка могла быть заменена перерисовкой посреди нажатия: клик приходит на контейнер —
       доверяем узлу, зажатому в mousedown, без сверки прямоугольника (он у отцеплённого узла нулевой) */
-   if(!el&&RT.lastAct&&RT.lastAct.isConnected)el=RT.lastAct;
+   if(!el&&RT.lastAct&&RT.lastAct.dataset&&RT.lastAct.dataset.act)el=RT.lastAct;
    if(!el)return;
  var act=el.dataset.act,i=+el.dataset.i;
   if(act==='reset'){showResetModal();return;}
@@ -3603,8 +3614,8 @@ function mgSection(){
   case 'star':starUp(i);break;
   case 'sellPet':sellPet(i);break;
   case 'arena':startArena(i);break;
-  case 'dun':if(S.mode==='mine')startDun();else toast('Сначала закончи текущий бой!');break;
-  case 'dunFloor':if(S.mode!=='mine'){toast('Сначала закончи текущий бой!');break;}startDun(Math.max(1,i));renderPanel();break;
+  case 'dun':if(S.mode!=='mine'){abortFight();toast('⚔ Прошлый бой сброшен — спускаемся!')}startDun();renderPanel();break;
+  case 'dunFloor':if(S.mode!=='mine'){abortFight();toast('⚔ Прошлый бой сброшен — спускаемся на этаж '+Math.max(1,i)+'!')}startDun(Math.max(1,i));renderPanel();break;
   case 'equip':equip(i);break;
   case 'unequip':unequip(i);break;
   case 'sell':sellG(i);break;
@@ -7971,7 +7982,61 @@ setInterval(function(){ /* смена сезона подхватывается 
 </style>
 
 <script>(function(){var oES=window.enemyStrike;if(!oES)return;window.enemyStrike=function(){var bb=document.getElementById("battleBox");oES.apply(this,arguments);if(bb){bb.classList.remove("atk");void bb.offsetWidth;bb.classList.add("atk")}}})();</script>
-<style>#rotOv{position:fixed;inset:0;z-index:2147483000;background:#0b1020;color:#eaf2ff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;font:600 16px/1.4 system-ui,sans-serif;text-align:center;padding:24px}@media (orientation:portrait){#rotOv.armed{display:flex}}#rotOv .ic{font-size:64px}#rotOv button{padding:10px 18px;border-radius:10px;border:0;background:#7c4dff;color:#fff;font-size:16px;cursor:pointer}</style><div id="rotOv"><div class="ic">📱</div><div>Поверните телефон горизонтально — игра для альбомного экрана</div><button id="rotSkip">Играть так</button></div><script>(function(){var o=document.getElementById('rotOv');if(!o)return;var skip=false;try{skip=localStorage.getItem('cs_rotSkip')==='1'}catch(e){}function upd(){o.classList.toggle('armed',window.innerHeight>window.innerWidth&&!skip)}window.addEventListener('resize',upd);window.addEventListener('orientationchange',function(){setTimeout(upd,80)});upd();var b=document.getElementById('rotSkip');if(b)b.addEventListener('click',function(){skip=true;try{localStorage.setItem('cs_rotSkip','1')}catch(e){}upd()})})();</script><!-- SDK Пикабу Игры: работает только внутри платформы Пикабу, вне её молчит -->
+<style>#rotOv{position:fixed;inset:0;z-index:2147483000;background:#0b1020;color:#eaf2ff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;font:600 16px/1.4 system-ui,sans-serif;text-align:center;padding:24px}@media (orientation:portrait){#rotOv.armed{display:flex}}#rotOv .ic{font-size:64px}#rotOv button{padding:10px 18px;border-radius:10px;border:0;background:#7c4dff;color:#fff;font-size:16px;cursor:pointer}</style><div id="rotOv"><div class="ic">📱</div><div>Поверните телефон горизонтально — игра для альбомного экрана</div><button id="rotSkip">Играть так</button></div><script>(function(){var o=document.getElementById('rotOv');if(!o)return;var skip=false;try{skip=localStorage.getItem('cs_rotSkip')==='1'}catch(e){}function upd(){o.classList.toggle('armed',window.innerHeight>window.innerWidth&&!skip)}window.addEventListener('resize',upd);window.addEventListener('orientationchange',function(){setTimeout(upd,80)});upd();var b=document.getElementById('rotSkip');if(b)b.addEventListener('click',function(){skip=true;try{localStorage.setItem('cs_rotSkip','1')}catch(e){}upd()})})();</script><!-- Мобильный фикс: панель меню всегда доступна, кнопки не налезают -->
+<style>
+@media (max-width:900px){
+  /* панель меню больше не сжимается в ноль: страница прокручивается по вертикали */
+  main{overflow-y:auto!important;overflow-x:hidden!important}
+  #panel{flex:1 1 auto!important;min-height:min(72vh,560px)!important}
+  /* быстрые кнопки внутри панели перестают «липнуть» — исчезает налезание на текст */
+  #quickRow{position:static!important}
+}
+</style>
+<style>
+/* МОБИЛЬНЫЙ ФИКС v3: кристалл всегда виден и кликается, кнопки его не перекрывают */
+@media (max-width:900px){
+  /* сцена живёт своим содержимым, а не жёсткой высотой больше экрана */
+  #scene, #scene.sceneStiff,
+  body[data-mode="cell"] #scene, body[data-mode="dun"] #scene,
+  body[data-mode="arena"] #scene, body[data-mode="boss"] #scene{
+    flex:0 0 auto!important;height:auto!important;
+    max-height:calc(100vh - 150px);
+    max-height:calc(100dvh - 150px)!important;
+  }
+  /* кубик и оплата — над кристаллом, а не поверх него */
+  #scene.sceneStiff #topbars, #scene #topbars{margin-top:0!important}
+  /* кристалл масштабируется под реальную высоту экрана */
+  #crystalWrap .diaMed, #csvg .diaMed{width:clamp(70px,20dvh,190px)!important}
+  /* подсказка не перехватывает клики */
+  #statusDock{position:static!important}
+}
+@media (max-height:430px) and (max-width:900px){
+  #crystalWrap .diaMed, #csvg .diaMed{width:clamp(64px,18vh,150px)!important}
+}
+</style>
+
+<script>
+(function(){
+  /* Подъезд панели только от клика по вкладке: бой по кристаллу прокрутку не двигает */
+  document.addEventListener('click', function(e){
+    var tab = e.target && e.target.closest && e.target.closest('nav#tabs button');
+    if(!tab) return;
+    if(!window.matchMedia('(max-width:900px)').matches) return;
+    var panel = document.getElementById('panel');
+    if(!panel) return;
+    setTimeout(function(){
+      try{
+        var r = panel.getBoundingClientRect();
+        var want = window.innerHeight - 64; /* чуть выше нижней панели вкладок */
+        if(r.top > want){
+          window.scrollBy({top: Math.min(r.top - want + 14, 500), behavior:'smooth'});
+        }
+      }catch(err){}
+    }, 120);
+  }, true);
+})();
+</script>
+<!-- SDK Пикабу Игры: работает только внутри платформы Пикабу, вне её молчит -->
 <script async src="https://games.pikabu.ru/sdk/sdk.js" onload="initSDK()"></script>
 <script>
 async function initSDK(){
@@ -7991,4 +8056,22 @@ async function initSDK(){
   }catch(e){}
 }
 </script>
-</body></html>
+</body>
+<!-- МОБИЛЬНЫЙ ФИКС v4: бой читается, кристалл кликается сквозь карточку -->
+<style>
+@media (max-width:900px){
+  /* карточка боя — плотная и непрозрачная: кристалл больше не просвечивает сквозь неё */
+  .modecard .card{background:linear-gradient(165deg,#231a4d,#141030 55%,#0d0a22)!important;border:1.5px solid rgba(255,255,255,.22)!important;box-shadow:0 8px 26px rgba(0,0,0,.55)}
+  /* тело карточки пропускает клики к кристаллу; кликабельны только кнопки и ссылки */
+  .modecard .card > *{pointer-events:none!important}
+  .modecard .card button,.modecard .card a,.modecard .card .impb{pointer-events:auto!important}
+  /* полоса жизней — крупная, с читаемыми цифрами */
+  .bar{height:19px!important;border-radius:10px!important}
+  .modecard .bar{height:19px!important}
+  #hptext{font-size:13px!important;margin-top:4px!important}
+  .modecard .barlbl{font-size:11.5px!important;margin-top:4px!important}
+  /* страж: имя и морда остаются кликабельными только там, где нужно */
+  .modecard .gname,.modecard .face{pointer-events:auto!important}
+}
+</style>
+</html>
